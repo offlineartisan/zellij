@@ -136,49 +136,45 @@ impl NamedColor {
         }
     }
 
-    fn to_foreground_ansi_code(self) -> String {
-        let v = match self {
-            NamedColor::Black => 30,
-            NamedColor::Red => 31,
-            NamedColor::Green => 32,
-            NamedColor::Yellow => 33,
-            NamedColor::Blue => 34,
-            NamedColor::Magenta => 35,
-            NamedColor::Cyan => 36,
-            NamedColor::White => 37,
-            NamedColor::BrightBlack => 90,
-            NamedColor::BrightRed => 91,
-            NamedColor::BrightGreen => 92,
-            NamedColor::BrightYellow => 93,
-            NamedColor::BrightBlue => 94,
-            NamedColor::BrightMagenta => 95,
-            NamedColor::BrightCyan => 96,
-            NamedColor::BrightWhite => 97,
-        };
-
-        v.to_string()
+    fn foreground_ansi_sequence(self) -> &'static str {
+        match self {
+            NamedColor::Black => "\u{1b}[30m",
+            NamedColor::Red => "\u{1b}[31m",
+            NamedColor::Green => "\u{1b}[32m",
+            NamedColor::Yellow => "\u{1b}[33m",
+            NamedColor::Blue => "\u{1b}[34m",
+            NamedColor::Magenta => "\u{1b}[35m",
+            NamedColor::Cyan => "\u{1b}[36m",
+            NamedColor::White => "\u{1b}[37m",
+            NamedColor::BrightBlack => "\u{1b}[90m",
+            NamedColor::BrightRed => "\u{1b}[91m",
+            NamedColor::BrightGreen => "\u{1b}[92m",
+            NamedColor::BrightYellow => "\u{1b}[93m",
+            NamedColor::BrightBlue => "\u{1b}[94m",
+            NamedColor::BrightMagenta => "\u{1b}[95m",
+            NamedColor::BrightCyan => "\u{1b}[96m",
+            NamedColor::BrightWhite => "\u{1b}[97m",
+        }
     }
-    fn to_background_ansi_code(self) -> String {
-        let v = match self {
-            NamedColor::Black => 40,
-            NamedColor::Red => 41,
-            NamedColor::Green => 42,
-            NamedColor::Yellow => 43,
-            NamedColor::Blue => 44,
-            NamedColor::Magenta => 45,
-            NamedColor::Cyan => 46,
-            NamedColor::White => 47,
-            NamedColor::BrightBlack => 100,
-            NamedColor::BrightRed => 101,
-            NamedColor::BrightGreen => 102,
-            NamedColor::BrightYellow => 103,
-            NamedColor::BrightBlue => 104,
-            NamedColor::BrightMagenta => 105,
-            NamedColor::BrightCyan => 106,
-            NamedColor::BrightWhite => 107,
-        };
-
-        v.to_string()
+    fn background_ansi_sequence(self) -> &'static str {
+        match self {
+            NamedColor::Black => "\u{1b}[40m",
+            NamedColor::Red => "\u{1b}[41m",
+            NamedColor::Green => "\u{1b}[42m",
+            NamedColor::Yellow => "\u{1b}[43m",
+            NamedColor::Blue => "\u{1b}[44m",
+            NamedColor::Magenta => "\u{1b}[45m",
+            NamedColor::Cyan => "\u{1b}[46m",
+            NamedColor::White => "\u{1b}[47m",
+            NamedColor::BrightBlack => "\u{1b}[100m",
+            NamedColor::BrightRed => "\u{1b}[101m",
+            NamedColor::BrightGreen => "\u{1b}[102m",
+            NamedColor::BrightYellow => "\u{1b}[103m",
+            NamedColor::BrightBlue => "\u{1b}[104m",
+            NamedColor::BrightMagenta => "\u{1b}[105m",
+            NamedColor::BrightCyan => "\u{1b}[106m",
+            NamedColor::BrightWhite => "\u{1b}[107m",
+        }
     }
 }
 
@@ -849,7 +845,7 @@ impl Display for CharacterStyles {
                     write!(f, "\u{1b}[39m")?;
                 },
                 AnsiCode::NamedColor(named_color) => {
-                    write!(f, "\u{1b}[{}m", named_color.to_foreground_ansi_code())?;
+                    f.write_str(named_color.foreground_ansi_sequence())?;
                 },
                 _ => {},
             }
@@ -866,7 +862,7 @@ impl Display for CharacterStyles {
                     write!(f, "\u{1b}[49m")?;
                 },
                 AnsiCode::NamedColor(named_color) => {
-                    write!(f, "\u{1b}[{}m", named_color.to_background_ansi_code())?;
+                    f.write_str(named_color.background_ansi_sequence())?;
                 },
                 _ => {},
             }
@@ -1657,3 +1653,87 @@ pub fn render_first_run_banner(
 #[cfg(test)]
 #[path = "./unit/cluster_table_tests.rs"]
 mod cluster_table_tests;
+
+#[cfg(test)]
+mod named_color_tests {
+    use super::*;
+    use crate::vt_parser::Parameters;
+
+    const ALL_FOREGROUND: [(NamedColor, u16, &str); 16] = [
+        (NamedColor::Black, 30, "\u{1b}[30m"),
+        (NamedColor::Red, 31, "\u{1b}[31m"),
+        (NamedColor::Green, 32, "\u{1b}[32m"),
+        (NamedColor::Yellow, 33, "\u{1b}[33m"),
+        (NamedColor::Blue, 34, "\u{1b}[34m"),
+        (NamedColor::Magenta, 35, "\u{1b}[35m"),
+        (NamedColor::Cyan, 36, "\u{1b}[36m"),
+        (NamedColor::White, 37, "\u{1b}[37m"),
+        (NamedColor::BrightBlack, 90, "\u{1b}[90m"),
+        (NamedColor::BrightRed, 91, "\u{1b}[91m"),
+        (NamedColor::BrightGreen, 92, "\u{1b}[92m"),
+        (NamedColor::BrightYellow, 93, "\u{1b}[93m"),
+        (NamedColor::BrightBlue, 94, "\u{1b}[94m"),
+        (NamedColor::BrightMagenta, 95, "\u{1b}[95m"),
+        (NamedColor::BrightCyan, 96, "\u{1b}[96m"),
+        (NamedColor::BrightWhite, 97, "\u{1b}[97m"),
+    ];
+
+    const ALL_BACKGROUND: [(NamedColor, u16, &str); 16] = [
+        (NamedColor::Black, 40, "\u{1b}[40m"),
+        (NamedColor::Red, 41, "\u{1b}[41m"),
+        (NamedColor::Green, 42, "\u{1b}[42m"),
+        (NamedColor::Yellow, 43, "\u{1b}[43m"),
+        (NamedColor::Blue, 44, "\u{1b}[44m"),
+        (NamedColor::Magenta, 45, "\u{1b}[45m"),
+        (NamedColor::Cyan, 46, "\u{1b}[46m"),
+        (NamedColor::White, 47, "\u{1b}[47m"),
+        (NamedColor::BrightBlack, 100, "\u{1b}[100m"),
+        (NamedColor::BrightRed, 101, "\u{1b}[101m"),
+        (NamedColor::BrightGreen, 102, "\u{1b}[102m"),
+        (NamedColor::BrightYellow, 103, "\u{1b}[103m"),
+        (NamedColor::BrightBlue, 104, "\u{1b}[104m"),
+        (NamedColor::BrightMagenta, 105, "\u{1b}[105m"),
+        (NamedColor::BrightCyan, 106, "\u{1b}[106m"),
+        (NamedColor::BrightWhite, 107, "\u{1b}[107m"),
+    ];
+
+    #[test]
+    fn named_color_foreground_ansi_sequences() {
+        for (color, code, expected) in ALL_FOREGROUND {
+            let styles = DEFAULT_STYLES.foreground(Some(AnsiCode::NamedColor(color)));
+            assert_eq!(format!("{}", styles), expected);
+
+            let mut parsed = DEFAULT_STYLES;
+            let params = Parameters::from_parameter_bytes(code.to_string().as_bytes());
+            parsed.add_style_from_ansi_params(&mut params.iter());
+            assert_eq!(format!("{}", parsed), expected);
+        }
+    }
+
+    #[test]
+    fn named_color_background_ansi_sequences() {
+        for (color, code, expected) in ALL_BACKGROUND {
+            let styles = DEFAULT_STYLES.background(Some(AnsiCode::NamedColor(color)));
+            assert_eq!(format!("{}", styles), expected);
+
+            let mut parsed = DEFAULT_STYLES;
+            let params = Parameters::from_parameter_bytes(code.to_string().as_bytes());
+            parsed.add_style_from_ansi_params(&mut params.iter());
+            assert_eq!(format!("{}", parsed), expected);
+        }
+    }
+
+    #[test]
+    fn named_color_foreground_and_background_combination() {
+        for (fg, _, expected_fg) in ALL_FOREGROUND {
+            for (bg, _, expected_bg) in ALL_BACKGROUND {
+                let styles = DEFAULT_STYLES
+                    .foreground(Some(AnsiCode::NamedColor(fg)))
+                    .background(Some(AnsiCode::NamedColor(bg)));
+                let expected = format!("{}{}", expected_fg, expected_bg);
+                assert_eq!(format!("{}", styles), expected);
+                assert_eq!(format!("{}", RcCharacterStyles::from(styles)), expected);
+            }
+        }
+    }
+}
